@@ -1,5 +1,4 @@
 // MotorTest – sjekker motorene uten radio.
-// LØFT BELTENE FØR DU LASTER OPP. Batteripakken må være på.
 // Kjører i ring: venstre frem, venstre bak, høyre frem, høyre bak, 2 sekunder hver,
 // med pause imellom. Skriver hva den gjør til Serial Monitor (115200).
 
