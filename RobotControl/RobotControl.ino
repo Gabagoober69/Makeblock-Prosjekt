@@ -18,7 +18,7 @@
 const int CH_THROTTLE = 1;   // venstre spak opp/ned: frem/revers
 const int CH_STEER    = 3;   // høyre spak sideveis: sving
 const int CH_SA       = 5;   // bryter SA: hovedbryter (191 = ned)
-const int CH_SOUND    = 6;   // bryter SF: robotlyd
+const int CH_SOUND    = 6;   // bryter SF: robotlyd  
 
 const int SWITCH_HIGH = 1500;  // bryterverdi over dette = høy (1792)
 const int SWITCH_LOW  = 484;   // bryterverdi under dette = lav (191)
@@ -26,15 +26,15 @@ const int SWITCH_LOW  = 484;   // bryterverdi under dette = lav (191)
 const int DEADBAND_THROTTLE = 80;   // 8 %: spaken må forbi dette før bilen kjører
 const int DEADBAND_STEER    = 30;   // 3 %
 const int CENTER_TOLERANCE  = 100;  // spakene må være innenfor 10 % for å starte
-const bool INVERT_THROTTLE  = false; // true hvis bilen kjører bakover når spaken skyves frem
+const bool INVERT_THROTTLE  = false; // Gjør ingenting nå, tilstede hvis vi bytter kontroller
 const bool INVERT_STEER     = true;  // speilvendt styring
 
-const int LEFT_PWM = 6,  LEFT_DIR = 7;   // venstre motor (M1): fart- og retningspinne
+const int LEFT_PWM = 6,  LEFT_DIR = 7;   // venstre motor (M1): fart- og retningspin
 const int RIGHT_PWM = 5, RIGHT_DIR = 4;  // høyre motor (M2)
-const bool INVERT_LEFT = false, INVERT_RIGHT = false;  // true hvis et belte går feil vei
+const bool INVERT_LEFT = false, INVERT_RIGHT = false;  // true hvis et belte går feil vei, gjør ingenting nå
 
 const int MAX_PWM   = 160;  // toppfart av 255 (9 V batteri på 6 V-motorer: ikke øk)
-const int RAMP_STEP = 40;   // maks fartsendring per 10 ms → 0 til full fart på 0,25 s (kontrollerer akselerasjon
+const int RAMP_STEP = 40;   // maks fartsendring per 10 ms → 0 til full fart på 0,25 s (kontrollerer akselerasjon)
 
 const int BUZZER_PIN = A5;  // buzzeren på Orion (BUZZER-bryteren må stå på ON)
 
@@ -61,7 +61,7 @@ void setup() {
   Serial.begin(115200);   // inn: radio fra mottakeren, ut: tekst til PC
 }
 
-// loop() går tusenvis av ganger i sekundet og venter aldri.
+// loop() går kontinuerlig, ingen delays.
 void loop() {
   readRadio();     // les nye bytes fra mottakeren
   updateSound();   // spill videre på lyden hvis den er i gang
@@ -72,7 +72,7 @@ void loop() {
   }
 
   // Utskrift: bare når hele linjen får plass i utbufferen (48 tegn),
-  // så programmet aldri står og venter på USB.
+  // Sjekker status på flere funksjoner med jevne intervaller
   if (SHOW_CHANNELS && millis() - lastChannels >= 50 && Serial.availableForWrite() >= 48) {
     lastChannels = millis();
     printChannels();
@@ -132,7 +132,7 @@ int stickValue(int raw, int deadband) {
   return map(value, -1000, -deadband, -1000, 0);
 }
 
-// Flytter farten maks RAMP_STEP mot målet. Hindrer rykk og strømtopper.
+// Øker farten rolig, istedet for å rykke i gang
 int ramp(int current, int target) {
   return constrain(target, current - RAMP_STEP, current + RAMP_STEP);
 }
